@@ -740,7 +740,7 @@ final class Auth
                 ORDER BY ec.endereco_id ASC
                 LIMIT 1
               )
-            ORDER BY profissional_avaliacao ASC,
+            ORDER BY profissional_avaliacao DESC,
                      profissional_total_avaliacoes DESC,
                      profissional_nome ASC
             SQL;
