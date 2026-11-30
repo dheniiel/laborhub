@@ -256,7 +256,7 @@ class _HistoricoProfissionalState extends State<HistoricoProfissional> {
       ),
       child: ListTile(
         title: Text(
-          item.servico,
+          item.cliente,
           style: const TextStyle(
             fontFamily: _fonte,
             fontWeight: FontWeight.w600,
@@ -265,8 +265,8 @@ class _HistoricoProfissionalState extends State<HistoricoProfissional> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(item.cliente),
-            Text(_data(item.data)),
+            // Text(item.cliente),
+            Text("Encerrado: ${_data(item.data)}"),
             Text(item.situacao.rotulo, style: TextStyle(color: cor)),
             if (item.detalhes case final String detalhes
                 when detalhes.isNotEmpty)

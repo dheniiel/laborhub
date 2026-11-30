@@ -860,12 +860,20 @@ class _DetalhesUsuarioProfissional extends State<DetalhesUsuario> {
 
   // Estilização para cards dos comentarios listados
   Widget _cardComentario(Avaliacao avaliacao) {
-    final imagem = avaliacao.avaliadorImagem.trim();
+    final caminhoImagem = avaliacao.avaliadorImagem.trim();
+
+    // Use o mesmo endereço público usado para carregar os avatares no LaborHub.
+    final baseFotos = Uri.parse('http://SEU_SERVIDOR:8080/');
+    final urlImagem = caminhoImagem.isEmpty
+        ? null
+        : baseFotos.resolve(caminhoImagem).toString();
+
     final data = DateTime.tryParse(avaliacao.data);
     final dataFormatada = data == null
         ? avaliacao.data
         : '${data.day.toString().padLeft(2, '0')}/'
         '${data.month.toString().padLeft(2, '0')}/${data.year}';
+
     final descricao = avaliacao.descricao?.trim() ?? '';
 
     return Card(
@@ -882,7 +890,7 @@ class _DetalhesUsuarioProfissional extends State<DetalhesUsuario> {
           children: [
             CircleAvatar(
               radius: 20,
-              foregroundImage: imagem.isEmpty ? null : NetworkImage(imagem),
+              foregroundImage: urlImagem == null ? null : NetworkImage(urlImagem),
               child: const Icon(Icons.person_outline),
             ),
             const SizedBox(width: 10),
@@ -899,7 +907,10 @@ class _DetalhesUsuarioProfissional extends State<DetalhesUsuario> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(dataFormatada, style: const TextStyle(fontSize: 12)),
+                      Text(
+                        dataFormatada,
+                        style: const TextStyle(fontSize: 12),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),

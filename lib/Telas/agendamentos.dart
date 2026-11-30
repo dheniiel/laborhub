@@ -465,46 +465,7 @@ class _AgendamentosState extends State<Agendamentos> {
                           ),
                   ),
 
-                  // Barra inferior (Agendamentos selecionado)
-                  // Container(
-                  //   decoration: const BoxDecoration(
-                  //     border: Border(top: BorderSide(color: Color(0xFFD9D9D9))),
-                  //   ),
-                  //   padding: const EdgeInsets.fromLTRB(44, 4, 44, 12),
-                  //   child: Row(
-                  //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //     children: [
-                  //       IconButton(
-                  //         icon: const Icon(Icons.assignment_outlined, size: 38),
-                  //         color: const Color(0xFF424242),
-                  //         tooltip: 'Histórico',
-                  //         onPressed: _abrirHistorico,
-                  //       ),
-                  //       IconButton(
-                  //         icon: const Icon(Icons.home, size: 38),
-                  //         color: const Color(0xFF424242),
-                  //         tooltip: 'Início',
-                  //         onPressed: _voltarParaHome,
-                  //       ),
-                  //
-                  //       IconButton(
-                  //         icon: const Icon(Icons.engineering, size: 38),
-                  //         color: const Color(0xFF424242),
-                  //         tooltip: 'Profissionais',
-                  //         onPressed: _abrirProfissionais,
-                  //       ),
-                  //
-                  //       IconButton(
-                  //         icon: const Icon(Icons.event_available, size: 38),
-                  //         color: const Color(0xFF3B82F6),
-                  //         tooltip: 'Agendamentos',
-                  //         onPressed: () {
-                  //           // Já está em Agendamentos
-                  //         },
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
+
                 ],
               ),
             ),
