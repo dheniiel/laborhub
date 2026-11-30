@@ -580,6 +580,7 @@ class _CardServico extends StatelessWidget {
     };
     final motivo = solicitacao.solicitacao_motivo;
 
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(10, 12, 14, 12),
@@ -609,7 +610,7 @@ class _CardServico extends StatelessWidget {
                     Expanded(
                       child: Text(
                         profissional
-                            ? solicitacao.clienteNome ?? 'Cliente'
+                            ? (solicitacao.clienteNome ?? 'Cliente')
                             : solicitacao.profissional_nome,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -633,13 +634,11 @@ class _CardServico extends StatelessWidget {
                     ),
                   ],
                 ),
-
-                Text(
-                  profissional
-                      ? solicitacao.servicosNome ?? ''
-                      : solicitacao.profissional_profissao,
-                  style: _estiloPequeno,
-                ),
+                if (!profissional)
+                  Text(
+                    solicitacao.profissional_profissao,
+                    style: _estiloPequeno,
+                  ),
 
                 const SizedBox(height: 8),
 
@@ -669,6 +668,24 @@ class _CardServico extends StatelessWidget {
                   style: _estiloPequeno,
                 ),
 
+                if (executado && solicitacao.solicitacao_conclusao != null)
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Solicitado dia:  ',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(
+                          text: _data(solicitacao.solicitacao_data_atual),
+                        ),
+                      ],
+                    ),
+                    style: _estiloPequeno,
+                  ),
+
+
+
                 if (motivo != null) ...[
                   const SizedBox(height: 4),
                   Text.rich(
@@ -684,6 +701,8 @@ class _CardServico extends StatelessWidget {
                     style: _estiloPequeno,
                   ),
                 ],
+
+
 
                 const SizedBox(height: 8),
 

@@ -779,7 +779,7 @@ final class Auth
                     ELSE so.solicitacao_status END AS solicitacao_status,
                so.solicitacao_motivo,
                so.solicitacao_observacao,
-               SUM(se.servicos_valor) * so.solicitacao_quantidade AS servicos_valor,
+               MAX(se.servicos_valor) AS servicos_valor,
                COALESCE(MIN(CONCAT(pf.pf_nome, ' ', pf.pf_sobrenome)), MIN(pj.pj_nomeFantasia), '') AS profissional_nome,
                COALESCE(GROUP_CONCAT(DISTINCT se.servicos_nome SEPARATOR ', '), '') AS profissional_profissao,
                COALESCE(MIN(u.usuarios_imagem), '') AS profissional_imagem,
@@ -886,53 +886,76 @@ final class Auth
     }
 
 
-    private function listarAgendamentosProfissional(?string $token): array
-    {
-        $usuario = $this->usuarioDaSessao($token);
-        $consulta = $this->db->prepare(
-            "SELECT
+   private function listarAgendamentosProfissional(?string $token): array
+   {
+       $usuario = $this->usuarioDaSessao($token);
+
+       $consulta = $this->db->prepare(
+           "SELECT
                so.solicitacao_id,
-               COALESCE(so.solicitacao_data, so.solicitacao_conclusao,
-                        DATE(so.solicitacao_criada_em)) AS solicitacao_data,
+               COALESCE(
+                   so.solicitacao_data,
+                   so.solicitacao_conclusao,
+                   DATE(so.solicitacao_criada_em)
+               ) AS solicitacao_data,
                so.solicitacao_conclusao,
                so.solicitacao_status,
-               COALESCE(so.solicitacao_data_atual, DATE(so.solicitacao_criada_em)) AS solicitacao_data_atual,
+               COALESCE(
+                   so.solicitacao_data_atual,
+                   DATE(so.solicitacao_criada_em)
+               ) AS solicitacao_data_atual,
                so.solicitacao_quantidade,
                so.solicitacao_observacao,
-               so.valor_final AS valor_final,
-               so.descricao_conclusao AS descricao_conclusao,
-               itens.servicos_valor AS servicos_valor,
+               so.valor_final,
+               so.descricao_conclusao,
+               itens.servicos_valor,
+               itens.servicos_tipo_cobranca,
                itens.servicos_nome,
                COALESCE(
                    (SELECT MIN(NULLIF(TRIM(CONCAT_WS(' ', pf.pf_nome, pf.pf_sobrenome)), ''))
-                    FROM pessoaFisica pf WHERE pf.pf_usuarios_id = cliente.usuarios_id),
+                    FROM pessoaFisica pf
+                    WHERE pf.pf_usuarios_id = cliente.usuarios_id),
                    (SELECT MIN(NULLIF(pj.pj_nomeFantasia, ''))
-                    FROM pessoaJuridica pj WHERE pj.pj_usuarios_id = cliente.usuarios_id),
+                    FROM pessoaJuridica pj
+                    WHERE pj.pj_usuarios_id = cliente.usuarios_id),
                    'Cliente'
                ) AS cliente_nome,
                cliente.usuarios_imagem AS cliente_imagem
-             FROM solicitacao so
-             JOIN (
-                 SELECT ss.solicitacaoServico_solicitacao_id AS solicitacao_id,
-                        COALESCE(SUM(se.servicos_valor), 0) AS servicos_valor,
-                        COALESCE(GROUP_CONCAT(DISTINCT se.servicos_nome
-                            ORDER BY se.servicos_nome SEPARATOR ', '), '') AS servicos_nome
-                 FROM solicitacaoServico ss
-                 JOIN servicos se ON se.servicos_id = ss.solicitacaoServico_servicos_id
-                 WHERE se.servicos_usuarios_id = ?
-                 GROUP BY ss.solicitacaoServico_solicitacao_id
-             ) itens ON itens.solicitacao_id = so.solicitacao_id
-             LEFT JOIN usuarios cliente ON cliente.usuarios_id = so.solicitacao_usuarios_id
-             WHERE so.solicitacao_deletada_em IS NULL
-               AND so.solicitacao_status IN ('Ativo', 'Finalizado')
-             ORDER BY solicitacao_data DESC, so.solicitacao_id DESC"
-        );
-        $consulta->execute([$usuario['usuarios_id']]);
+           FROM solicitacao so
+           JOIN (
+               SELECT
+                   ss.solicitacaoServico_solicitacao_id AS solicitacao_id,
+                   COALESCE(MAX(se.servicos_valor), 0) AS servicos_valor,
+                   MAX(se.servicos_tipo_cobranca) AS servicos_tipo_cobranca,
+                   COALESCE(
+                       GROUP_CONCAT(DISTINCT se.servicos_nome
+                           ORDER BY se.servicos_nome SEPARATOR ', '),
+                       ''
+                   ) AS servicos_nome
+               FROM solicitacaoServico ss
+               JOIN servicos se
+                   ON se.servicos_id = ss.solicitacaoServico_servicos_id
+               WHERE se.servicos_usuarios_id = ?
+               GROUP BY ss.solicitacaoServico_solicitacao_id
+           ) itens ON itens.solicitacao_id = so.solicitacao_id
+           LEFT JOIN usuarios cliente
+               ON cliente.usuarios_id = so.solicitacao_usuarios_id
+           WHERE so.solicitacao_deletada_em IS NULL
+             AND so.solicitacao_status IN ('Ativo', 'Finalizado')
+           ORDER BY solicitacao_data DESC, so.solicitacao_id DESC"
+       );
 
-        return [200, ['solicitacoes' => array_map(fn (array $linha): array => [
-            'servicos_valor' => (float) $linha['servicos_valor'],
-        ] + $linha, $consulta->fetchAll())]];
-    }
+       $consulta->execute([$usuario['usuarios_id']]);
+
+       return [200, [
+           'solicitacoes' => array_map(
+               fn (array $linha): array => [
+                   'servicos_valor' => (float) $linha['servicos_valor'],
+               ] + $linha,
+               $consulta->fetchAll()
+           ),
+       ]];
+   }
 
     /** Cancela uma solicitação pendente do próprio cliente. */
     private function cancelarSolicitacao(?string $token, array $dados): array
