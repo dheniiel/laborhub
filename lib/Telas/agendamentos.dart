@@ -636,10 +636,9 @@ class _CardServico extends StatelessWidget {
                 ),
                 if (!profissional)
                   Text(
-                    solicitacao.profissional_profissao,
+                    profissional ? (solicitacao.servicosNome ?? '') : solicitacao.profissional_profissao,
                     style: _estiloPequeno,
                   ),
-
                 const SizedBox(height: 8),
 
                 Text.rich(

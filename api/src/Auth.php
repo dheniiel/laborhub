@@ -801,8 +801,8 @@ final class Auth
              WHERE so.solicitacao_usuarios_id = ?
                AND so.solicitacao_deletada_em IS NULL
                AND so.solicitacao_status IN ('Finalizado', 'Pendente', 'Ativo', 'Recusado', 'Recusada')
-             GROUP BY so.solicitacao_id
-             ORDER BY solicitacao_data DESC"
+             GROUP BY so.solicitacao_id, ss.solicitacaoServico_id
+             ORDER BY solicitacao_data DESC, so.solicitacao_id DESC, ss.solicitacaoServico_id"
         );
         $consulta->execute([$usuario['usuarios_id']]);
 
@@ -936,7 +936,7 @@ final class Auth
                JOIN servicos se
                    ON se.servicos_id = ss.solicitacaoServico_servicos_id
                WHERE se.servicos_usuarios_id = ?
-               GROUP BY ss.solicitacaoServico_solicitacao_id
+               GROUP BY ss.solicitacaoServico_solicitacao_id, ss.solicitacaoServico_solicitacao_id
            ) itens ON itens.solicitacao_id = so.solicitacao_id
            LEFT JOIN usuarios cliente
                ON cliente.usuarios_id = so.solicitacao_usuarios_id

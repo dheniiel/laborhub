@@ -133,7 +133,9 @@ class _HistoricoState extends State<Historico> {
     try {
       await _repository.cancelar(solicitacao.solicitacao_id);
       if (!mounted) return;
-      setState(() => _solicitacoes.remove(solicitacao));
+      setState(() => _solicitacoes.removeWhere(
+        (item) => item.solicitacao_id == solicitacao.solicitacao_id,
+      ));
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Solicitação cancelada.')));
