@@ -12,6 +12,7 @@ import '../Model/usuarios.dart';
 import '../Repository/perfil_repository.dart';
 import '../Utils/validacao.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
+import '../Repository/cep_repository.dart';
 
 
 class EditarPerfilProfissional extends StatefulWidget {
@@ -69,7 +70,7 @@ class _EditarPerfilState extends State<EditarPerfilProfissional> {
   String? _servicoDataSelecionado;
   String? _servicoValor;
   String? _nivelCobranca;
-
+  String _ultimoCepBuscado = '';
   final _mascaraData = MaskTextInputFormatter(
     mask: '##/##/####',
     filter: {'#': RegExp(r'[0-9]')},
@@ -93,6 +94,7 @@ class _EditarPerfilState extends State<EditarPerfilProfissional> {
     super.initState();
     _usuarios_telefone.text = widget.usuario.usuarios_telefone ?? '';
     _carregarPerfil();
+    _endereco_cep.addListener(_buscarCep);
 
   }
 
@@ -344,6 +346,39 @@ class _EditarPerfilState extends State<EditarPerfilProfissional> {
     }
   }
 
+
+  Future<void> _buscarCep() async {
+    final cep = _endereco_cep.text.replaceAll(RegExp(r'\D'), '');
+
+    // Evita buscar CEP incompleto ou repetir a mesma busca.
+    if (cep.length != 8 || cep == _ultimoCepBuscado) return;
+    _ultimoCepBuscado = cep;
+
+    final dados = await CepRepository().buscar(cep);
+    if (!mounted) return;
+
+    if (dados == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('CEP não encontrado. Preencha o endereço manualmente.'),
+        ),
+      );
+      return;
+    }
+
+    // Preenche os campos. O usuário ainda pode editar.
+    _endereco_rua.text = dados['logradouro'] ?? '';
+    _endereco_bairro.text = dados['bairro'] ?? '';
+    _endereco_cidade.text = dados['localidade'] ?? '';
+    _endereco_uf.text = dados['uf'] ?? '';
+    if (_endereco_complemento.text.isEmpty) {
+      _endereco_complemento.text = dados['complemento'] ?? '';
+    }
+  }
+
+
+
+
   // Rótulo no mesmo estilo das telas de cadastro.
   Widget _rotulo(String texto) {
     return Padding(
@@ -540,6 +575,18 @@ class _EditarPerfilState extends State<EditarPerfilProfissional> {
                                   ],
                                 ),
                                 const SizedBox(height: 20),
+
+                                _rotulo('CEP'),
+                                const SizedBox(height: 5),
+                                Forms(
+                                  controlador: _endereco_cep,
+                                  tipagemValor: TextInputType.text,
+                                  rotulo: '00000-000',
+                                  formatadores: [_mascaraCep],
+                                  validador: Validacao.cep,
+                                ),
+                                const SizedBox(height: 24),
+
                                 _rotulo('Rua'),
                                 const SizedBox(height: 5),
                                 Forms(
@@ -566,16 +613,7 @@ class _EditarPerfilState extends State<EditarPerfilProfissional> {
                                   rotulo: 'Complemento',
                                 ),
                                 const SizedBox(height: 24),
-                                _rotulo('CEP'),
-                                const SizedBox(height: 5),
-                                Forms(
-                                  controlador: _endereco_cep,
-                                  tipagemValor: TextInputType.text,
-                                  rotulo: '00000-000',
-                                  formatadores: [_mascaraCep],
-                                  validador: Validacao.cep,
-                                ),
-                                const SizedBox(height: 24),
+
                                 _rotulo('Número'),
                                 const SizedBox(height: 5),
                                 Forms(
