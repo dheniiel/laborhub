@@ -776,24 +776,24 @@ class _DetalhesUsuarioProfissional extends State<DetalhesUsuario> {
                           ),
                         ],
                       ),
-                      DropdownButton<bool>(
-                        value: maioresNotas,
-                        borderRadius: BorderRadius.circular(12),
-                        items: const [
-                          DropdownMenuItem(
-                            value: true,
-                            child: Text('Maiores notas'),
-                          ),
-                          DropdownMenuItem(
-                            value: false,
-                            child: Text('Mais recentes'),
-                          ),
-                        ],
-                        onChanged: (valor) {
-                          if (valor == null) return;
-                          setModalState(() => maioresNotas = valor);
-                        },
-                      ),
+                      // DropdownButton<bool>(
+                      //   value: maioresNotas,
+                      //   borderRadius: BorderRadius.circular(12),
+                      //   // items: const [
+                      //   //   DropdownMenuItem(
+                      //   //     value: true,
+                      //   //     child: Text('Maiores notas'),
+                      //   //   ),
+                      //   //   DropdownMenuItem(
+                      //   //     value: false,
+                      //   //     child: Text('Mais recentes'),
+                      //   //   ),
+                      //   // ],
+                      //   onChanged: (valor) {
+                      //     if (valor == null) return;
+                      //     setModalState(() => maioresNotas = valor);
+                      //   },
+                      // ),
                       const SizedBox(height: 8),
                       Expanded(
                         child: FutureBuilder<List<Avaliacao>>(
@@ -861,12 +861,23 @@ class _DetalhesUsuarioProfissional extends State<DetalhesUsuario> {
   // Estilização para cards dos comentarios listados
   Widget _cardComentario(Avaliacao avaliacao) {
     final caminhoImagem = avaliacao.avaliadorImagem.trim();
+    ImageProvider? imagemAvaliador;
 
-    // Use o mesmo endereço público usado para carregar os avatares no LaborHub.
-    final baseFotos = Uri.parse('http://SEU_SERVIDOR:8080/');
-    final urlImagem = caminhoImagem.isEmpty
-        ? null
-        : baseFotos.resolve(caminhoImagem).toString();
+    if (caminhoImagem.startsWith('/data/user/')) {
+      final arquivo = File(caminhoImagem);
+
+      if (arquivo.existsSync()) {
+        imagemAvaliador = FileImage(arquivo);
+      }
+    } else {
+      final uri = Uri.tryParse(caminhoImagem);
+
+      if (uri != null &&
+          (uri.scheme == 'http' || uri.scheme == 'https') &&
+          uri.host.isNotEmpty) {
+        imagemAvaliador = NetworkImage(uri.toString());
+      }
+    }
 
     final data = DateTime.tryParse(avaliacao.data);
     final dataFormatada = data == null
@@ -890,7 +901,10 @@ class _DetalhesUsuarioProfissional extends State<DetalhesUsuario> {
           children: [
             CircleAvatar(
               radius: 20,
-              foregroundImage: urlImagem == null ? null : NetworkImage(urlImagem),
+              foregroundImage: imagemAvaliador,
+              onForegroundImageError: imagemAvaliador == null
+                  ? null
+                  : (erro, _) => debugPrint('[Comentários] Erro na foto: $erro'),
               child: const Icon(Icons.person_outline),
             ),
             const SizedBox(width: 10),

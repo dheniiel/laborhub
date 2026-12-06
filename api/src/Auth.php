@@ -148,6 +148,12 @@ final class Auth
             return $this->listarAvaliacoesProfissional($token, $dados);
         }
 
+        if ($rota === 'profissional/listarMinhasAvaliacoes') {
+            return [200, [
+                'avaliacoes' => $this->listarMinhasAvaliacoes($token),
+            ]];
+        }
+
 
         $email = $this->email($dados);
         return match ($rota) {
@@ -1511,6 +1517,52 @@ final class Auth
             $this->db->rollBack();
             throw $erro;
         }
+    }
+
+
+    private function listarMinhasAvaliacoes(?string $token): array
+    {
+        $usuario = $this->usuarioDaSessao($token);
+
+        $sql = "
+            SELECT
+                COALESCE(
+                    NULLIF(TRIM(CONCAT_WS(' ', pf.pf_nome, pf.pf_sobrenome)), ''),
+                    pj.pj_nomeFantasia,
+                    ''
+                ) AS avaliador_nome,
+                u.usuarios_imagem as avaliador_imagem,
+                a.*,
+                resumo.media_avaliacoes,
+                resumo.total_pessoas
+            FROM avaliacao AS a
+            INNER JOIN usuarios AS u
+                ON u.usuarios_id = a.avaliador_usuarios_id
+            LEFT JOIN pessoaFisica AS pf
+                ON pf.pf_usuarios_id = u.usuarios_id
+            LEFT JOIN pessoaJuridica AS pj
+                ON pj.pj_usuarios_id = u.usuarios_id
+            INNER JOIN (
+                SELECT
+                    avaliado_usuarios_id,
+                    ROUND(AVG(avaliacao_notas), 2) AS media_avaliacoes,
+                    COUNT(DISTINCT avaliador_usuarios_id) AS total_pessoas
+                FROM avaliacao
+                GROUP BY avaliado_usuarios_id
+            ) AS resumo
+                ON resumo.avaliado_usuarios_id = a.avaliado_usuarios_id
+            WHERE a.avaliado_usuarios_id = :profissional_id
+        ";
+
+        $consulta = $this->db->prepare($sql);
+        $consulta->bindValue(
+            ':profissional_id',
+            (int) $usuario['usuarios_id'],
+            PDO::PARAM_INT
+        );
+        $consulta->execute();
+
+        return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
 

@@ -125,4 +125,24 @@ class PerfilRepository {
     return resposta['notificacoes_ativas'] as bool;
   }
 
+  Future<List<Map<String, dynamic>>> listarMinhasAvaliacoes() async {
+    final sessao = await _dao.buscar();
+
+    if (sessao == null || sessao.expirada) {
+      throw const AuthException('Sua sessão expirou. Entre novamente.', 401);
+    }
+
+    final resposta = await _api.post(
+      'profissional/listarMinhasAvaliacoes',
+      {},
+      token: sessao.token,
+    );
+
+    final avaliacoes = resposta['avaliacoes'] as List;
+
+    return avaliacoes
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList();
+  }
+
 }
