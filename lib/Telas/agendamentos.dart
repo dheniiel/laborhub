@@ -11,6 +11,7 @@ import 'historico.dart';
 import 'encontrarProfissionais.dart';
 import 'homeCliente.dart' show HomeCliente;
 import 'menuLateral.dart';
+import 'avaliacaoProfissional.dart';
 
 class Agendamentos extends StatefulWidget {
   final Usuarios usuario;
@@ -511,25 +512,21 @@ class _AgendamentosState extends State<Agendamentos> {
                   tooltip: 'Profissionais',
                   onPressed: _abrirProfissionais,
                 ),
-                // if(widget._profissional)
-                //   IconButton(
-                //     icon: const Icon(Icons.star_border_outlined),
-                //     color: Colors.black,
-                //     tooltip: 'Avaliações',
-                //     onPressed: () {
-                //       Navigator.of(context).push(
-                //         MaterialPageRoute<void>(
-                //           builder: (_) => Avaliacaoprofissional(
-                //             rotaHistorico: _rotaHistorico,
-                //             rotaAgendamentos: _rotaAgendamentos,
-                //             onEditarPerfil: _abrirEdicaoPerfil,
-                //             onSair: _sair,
-                //             usuario: _usuario,
-                //           ),
-                //         ),
-                //       );
-                //     },
-                //   ),
+                if(widget._profissional)
+                  IconButton(
+                    icon: const Icon(Icons.star_border_outlined),
+                    color: Colors.black,
+                    tooltip: 'Avaliações',
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => Avaliacaoprofissional(
+                            usuario: _usuario,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 IconButton(
                   icon: const Icon(Icons.event_available_outlined),
                   isSelected: true,

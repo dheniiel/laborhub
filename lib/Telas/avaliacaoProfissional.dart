@@ -26,18 +26,18 @@ import 'avaliacaoProfissional.dart';
 
 
 class Avaliacaoprofissional extends StatefulWidget {
-  final Route<void> Function() rotaHistorico;
-  final Route<void> Function() rotaAgendamentos;
-  final Future<void> Function() onEditarPerfil;
-  final Future<void> Function() onSair;
+  // final Route<void> Function() rotaHistorico;
+  // final Route<void> Function() rotaAgendamentos;
+  // final Future<void> Function() onEditarPerfil;
+  // final Future<void> Function() onSair;
   final Usuarios usuario;
 
   const Avaliacaoprofissional({
     super.key,
-    required this.rotaHistorico,
-    required this.rotaAgendamentos,
-    required this.onEditarPerfil,
-    required this.onSair,
+    // required this.rotaHistorico,
+    // required this.rotaAgendamentos,
+    // required this.onEditarPerfil,
+    // required this.onSair,
     required this.usuario
   });
 
@@ -50,37 +50,38 @@ class _AvaliacaoTelaState extends State<Avaliacaoprofissional> {
   late final Future<List<Map<String, dynamic>>> _avaliacoes;
   final SessaoRepository _sessao = SessaoRepository();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
+  late Usuarios _usuario;
   @override
   void initState() {
     super.initState();
+    _usuario = widget.usuario;
     _avaliacoes = PerfilRepository().listarMinhasAvaliacoes();
   }
 
-  // Route<void> _rotaHistorico() => MaterialPageRoute(
-  //   builder: (context) => HistoricoProfissional(
-  //     usuario: _usuario,
-  //     servicos: const [],
-  //     onConfiguracoes: _abrirEdicaoPerfil,
-  //     onAgendamentos: () => Navigator.of(context).pushReplacement(_rotaAgendamentos()),
-  //   ),
-  // );
+  Route<void> _rotaHistorico() => MaterialPageRoute(
+    builder: (context) => HistoricoProfissional(
+      usuario: _usuario,
+      servicos: const [],
+      onConfiguracoes: _abrirEdicaoPerfil,
+      onAgendamentos: () => Navigator.of(context).pushReplacement(_rotaAgendamentos()),
+    ),
+  );
+
+  Route<void> _rotaAgendamentos() => MaterialPageRoute(
+    builder: (context) => Agendamentos.profissional(
+      usuario: _usuario,
+      onHistorico: () => Navigator.of(context).pushReplacement(_rotaHistorico()),
+    ),
+  );
   //
-  // Route<void> _rotaAgendamentos() => MaterialPageRoute(
-  //   builder: (context) => Agendamentos.profissional(
-  //     usuario: _usuario,
-  //     onHistorico: () => Navigator.of(context).pushReplacement(_rotaHistorico()),
-  //   ),
-  // );
-  // //
-  // Future<void> _abrirEdicaoPerfil() async {
-  //   final atualizado = await Navigator.of(context).push<Usuarios>(
-  //     MaterialPageRoute(builder: (context) => EditarPerfilProfissional(usuario: _usuario)),
-  //   );
-  //   if (atualizado != null && mounted) {
-  //     setState(() => _usuario = atualizado);
-  //   }
-  // }
+  Future<void> _abrirEdicaoPerfil() async {
+    final atualizado = await Navigator.of(context).push<Usuarios>(
+      MaterialPageRoute(builder: (context) => EditarPerfilProfissional(usuario: _usuario)),
+    );
+    if (atualizado != null && mounted) {
+      setState(() => _usuario = atualizado);
+    }
+  }
 
   Future<void> _sair() async {
     try {
@@ -113,8 +114,8 @@ class _AvaliacaoTelaState extends State<Avaliacaoprofissional> {
       key: _scaffoldKey,
       backgroundColor: Colors.white,
       drawer: MenuLateral(
-        onEditarPerfil: widget.onEditarPerfil,
-        onSair: widget.onSair,
+        onEditarPerfil: _abrirEdicaoPerfil,
+        onSair: _sair,
       ),
       body: SafeArea(
           child: Align(
@@ -257,13 +258,15 @@ class _AvaliacaoTelaState extends State<Avaliacaoprofissional> {
                 color: Colors.black,
                 tooltip: 'Histórico',
                 onPressed: () =>
-                    Navigator.of(context).pushReplacement(widget.rotaHistorico()),
+                    Navigator.of(context).pushReplacement(_rotaHistorico()),
               ),
               IconButton(
-                icon: const Icon(Icons.home_rounded),
-                color: Colors.black,
                 tooltip: 'Início',
-                onPressed: () => Navigator.of(context).pop(),
+                color: Colors.black,
+                icon: const Icon(Icons.home_rounded),
+                onPressed: () {
+                  Navigator.of(context).popUntil((rota) => rota.isFirst);
+                },
               ),
               IconButton(
                 icon: const Icon(Icons.star_border_outlined),
@@ -282,7 +285,7 @@ class _AvaliacaoTelaState extends State<Avaliacaoprofissional> {
                 color: Colors.black,
                 tooltip: 'Agendamentos',
                 onPressed: () =>
-                    Navigator.of(context).pushReplacement(widget.rotaAgendamentos()),
+                    Navigator.of(context).pushReplacement(_rotaAgendamentos()),
               ),
             ],
           ),

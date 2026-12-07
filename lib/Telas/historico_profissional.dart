@@ -6,6 +6,7 @@ import '../Model/usuarios.dart';
 import '../Data/sessao_dao.dart';
 import '../Repository/auth_api.dart';
 import 'menuLateral.dart';
+import 'avaliacaoProfissional.dart';
 
 enum SituacaoHistoricoProfissional {
   finalizado('Finalizados', 'Finalizado'),
@@ -480,6 +481,21 @@ class _HistoricoProfissionalState extends State<HistoricoProfissional> {
                 onPressed: () => Navigator.maybePop(context),
                 icon: const Icon(Icons.home_rounded),
               ),
+              IconButton(
+                icon: const Icon(Icons.star_border_outlined),
+                color: Colors.black,
+                tooltip: 'Avaliações',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => Avaliacaoprofissional(
+                        usuario: widget.usuario,
+                      ),
+                    ),
+                  );
+                },
+              ),
+
               IconButton(
                 tooltip: 'Agendamentos',
                 color: Colors.black,

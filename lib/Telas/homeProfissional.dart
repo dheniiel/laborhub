@@ -556,10 +556,6 @@ class _HomeProfissionalState extends State<Homeprofissional> {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => Avaliacaoprofissional(
-                        rotaHistorico: _rotaHistorico,
-                        rotaAgendamentos: _rotaAgendamentos,
-                        onEditarPerfil: _abrirEdicaoPerfil,
-                        onSair: _sair,
                         usuario: _usuario,
                       ),
                     ),
