@@ -97,6 +97,7 @@ class _ServicoTelaState extends State<ServicoTela> {
    String? _servicoValor;
    String? _nivelCobranca;
 
+
   @override
   void dispose() {
     _servicos_nome.dispose();
@@ -255,10 +256,16 @@ class _ServicoTelaState extends State<ServicoTela> {
         return;
       }
 
+      final nome = _servicos_nome.text.trim().toLowerCase();
+      final nomeFormatado = nome.isEmpty
+          ? nome
+          : nome[0].toUpperCase() + nome.substring(1);
+
+
 
 
       final servico = Servico(
-    servicos_nome: _servicos_nome.text.trim(),
+        servicos_nome: nomeFormatado,
         servicos_data: _servicoDataSelecionado ?? '',
         servicos_valor: _servicoValor == 'Negociar'
             ? 0.0
