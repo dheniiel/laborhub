@@ -657,7 +657,7 @@ class _CardServico extends StatelessWidget {
                   ),
                 const SizedBox(height: 8),
 
-                if (executado && solicitacao.solicitacao_conclusao != null)
+                if (!profissional && executado && solicitacao.solicitacao_conclusao != null)
                   Text.rich(
                     TextSpan(
                       children: [

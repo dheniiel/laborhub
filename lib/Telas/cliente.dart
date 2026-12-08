@@ -479,10 +479,11 @@ class _ClienteTelas extends State<Cliente> {
                                       );
                                     }
 
-                                    if(_generoSelecionado == null) {
+                                    if (_pessoaFisica && _generoSelecionado == null) {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text("Selecione seu gênero!")),
+                                        const SnackBar(content: Text('Selecione seu gênero!')),
                                       );
+                                      return;
                                     }
 
                                     Navigator.push(
@@ -736,10 +737,11 @@ class _ClienteTelas extends State<Cliente> {
                                     );
                                   }
 
-                                  if(_generoSelecionado == null) {
+                                  if (_pessoaFisica && _generoSelecionado == null) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text("Selecione seu gênero!")),
+                                      const SnackBar(content: Text('Selecione seu gênero!')),
                                     );
+                                    return;
                                   }
 
                                   Navigator.push(
