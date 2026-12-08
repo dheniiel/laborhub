@@ -657,32 +657,6 @@ class _CardServico extends StatelessWidget {
                   ),
                 const SizedBox(height: 8),
 
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text:
-                            executado &&
-                                solicitacao.solicitacao_conclusao != null
-                            ? 'Concluído em:  '
-                            : profissional
-                            ? 'Agendado para:  '
-                            : 'Solicitado em:  ',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      TextSpan(
-                        text: _data(
-                          executado
-                              ? solicitacao.solicitacao_conclusao ??
-                                    solicitacao.solicitacao_data
-                              : solicitacao.solicitacao_data,
-                        ),
-                      ),
-                    ],
-                  ),
-                  style: _estiloPequeno,
-                ),
-
                 if (executado && solicitacao.solicitacao_conclusao != null)
                   Text.rich(
                     TextSpan(
@@ -693,6 +667,54 @@ class _CardServico extends StatelessWidget {
                         ),
                         TextSpan(
                           text: _data(solicitacao.solicitacao_data_atual),
+                        ),
+                      ],
+                    ),
+                    style: _estiloPequeno,
+                  ),
+
+                if (profissional) ...[
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Agendado para: ',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(text: _data(solicitacao.solicitacao_data)),
+                      ],
+                    ),
+                    style: _estiloPequeno,
+                  ),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Solicitado em: ',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(text: _data(solicitacao.solicitacao_data_atual)),
+                      ],
+                    ),
+                    style: _estiloPequeno,
+                  ),
+                ] else
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: executado && solicitacao.solicitacao_conclusao != null
+                              ? 'Concluído em: '
+                              : 'Solicitado em: ',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(
+                          text: _data(
+                            executado
+                                ? solicitacao.solicitacao_conclusao ??
+                                solicitacao.solicitacao_data
+                                : solicitacao.solicitacao_data,
+                          ),
                         ),
                       ],
                     ),
@@ -721,10 +743,13 @@ class _CardServico extends StatelessWidget {
 
                 const SizedBox(height: 8),
 
-                if(solicitacao.servicos_tipo_cobranca == 'Negociar') ... [
-
+                if (!profissional) ...[
+                  const SizedBox(height: 8),
                   Text(
-                    solicitacao.servicos_tipo_cobranca,
+                    solicitacao.servicos_tipo_cobranca == 'Negociar'
+                        ? 'Negociar'
+                        : 'R\$ ${_moeda(solicitacao.servicos_valor)}'
+                        ' - ${solicitacao.servicos_tipo_cobranca}',
                     style: const TextStyle(
                       fontSize: 14,
                       fontFamily: 'Montserrat',
@@ -732,19 +757,6 @@ class _CardServico extends StatelessWidget {
                       color: Color(0xFF22C55E),
                     ),
                   ),
-
-
-                ] else ... [
-                    Text(
-                      'R\$ ${_moeda(solicitacao.servicos_valor)} - ${solicitacao.servicos_tipo_cobranca}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontFamily: 'Montserrat',
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF22C55E),
-                      ),
-                    ),
-
                 ],
 
               ],

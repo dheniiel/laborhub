@@ -582,7 +582,7 @@ class CardProfissional extends StatelessWidget {
                         ] else ... [
                           Expanded(
                             child: Text(
-                              'R\$ ${_moeda(profissional.profissional_preco)} - ${profissional.profissional_tipo_cobranca}',
+                              'R\$ ${_moeda(profissional.profissional_preco)} ${profissional.profissional_tipo_cobranca}',
                               style: const TextStyle(
                                 fontSize: 19,
                                 fontFamily: 'Montserrat',
